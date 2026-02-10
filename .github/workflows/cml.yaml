@@ -1,0 +1,45 @@
+name: model-training
+on:
+  pull_request:
+    branches: [ "main" ]
+
+permissions: write-all
+
+jobs:
+  train_and_report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.9
+
+      # Source: "Model training with GitHub Actions" PDF, Page 10
+      - name: Setup DVC
+        uses: iterative/setup-dvc@v1
+
+      - name: Setup CML
+        uses: iterative/setup-cml@v1
+
+      - name: Install Requirements
+        run: pip install -r requirements.txt
+
+      # Source: "Model training with GitHub Actions" PDF, Page 10
+      - name: Train model
+        run: |
+          # We skip dvc repro here because we don't have remote storage setup in this bash script
+          # In a real scenario, you would configure 'dvc remote add'
+          python preprocess_dataset.py
+          python train.py
+
+      # Source: "Model training with GitHub Actions" PDF, Page 11
+      - name: Write CML report
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat metrics.json >> report.md
+          echo "![confusion matrix](./confusion_matrix.png)" >> report.md
+          cml comment create report.md

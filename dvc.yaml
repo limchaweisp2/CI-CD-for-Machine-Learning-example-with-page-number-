@@ -1,0 +1,19 @@
+stages:
+  preprocess:
+    cmd: python preprocess_dataset.py
+    deps:
+      - preprocess_dataset.py
+      - data/weather.csv
+    outs:
+      - processed_data.csv
+
+  train:
+    cmd: python train.py
+    deps:
+      - processed_data.csv
+      - train.py
+    outs:
+      - confusion_matrix.png
+    metrics:
+      - metrics.json:
+          cache: false
