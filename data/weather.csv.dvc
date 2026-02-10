@@ -1,0 +1,5 @@
+outs:
+- md5: 404a9537b2f4603660ca0b915f5ad174
+  size: 363
+  hash: md5
+  path: weather.csv

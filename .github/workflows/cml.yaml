@@ -1,0 +1,61 @@
+name: model-training
+on:
+  pull_request:
+    branches: [ "main" ]
+
+permissions: write-all
+
+jobs:
+  train_and_report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.9
+
+      # Source: "Model training with GitHub Actions" PDF, Page 10
+      - name: Setup DVC
+        uses: iterative/setup-dvc@v1
+
+      - name: Setup CML
+        uses: iterative/setup-cml@v1
+
+      - name: Install Requirements
+        run: pip install -r requirements.txt
+
+      # Source: "Model training with GitHub Actions" PDF, Page 10
+      - name: Train model
+        run: |
+          # Recreate dummy data (since it's tracked by DVC but no remote is configured)
+          mkdir -p data
+          cat <<EOF > data/weather.csv
+Location,MinTemp,MaxTemp,Rainfall,WindGustDir,WindGustSpeed,WindDir9am,WindDir3pm,RainToday
+Albury,13.4,22.9,0.6,W,44,W,WNW,No
+Albury,7.4,25.1,0,WNW,44,NNW,WSW,No
+Albury,12.9,25.7,0,WSW,46,W,WSW,Yes
+Albury,9.2,28,0,NE,24,SE,E,No
+Albury,17.5,32.3,1,W,41,ENE,NW,Yes
+Albury,14.0,26.0,0,E,30,S,S,No
+Albury,11.0,22.0,5.0,N,50,NW,NW,Yes
+Albury,8.0,18.0,0,S,20,SE,SE,No
+EOF
+
+          python preprocess_dataset.py
+          python train.py
+
+      # Source: "Model training with GitHub Actions" PDF, Page 11
+      - name: Write CML report
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "## Model Metrics" > report.md
+          python -c "import json; d = json.load(open('metrics.json')); print('| Metric | Value |'); print('| --- | --- |'); [print(f'| {k} | {v:.4f} |') for k, v in d.items()]" >> report.md
+
+          echo "## Visualization" >> report.md
+          cml publish confusion_matrix.png --md >> report.md
+
+          cml comment create report.md

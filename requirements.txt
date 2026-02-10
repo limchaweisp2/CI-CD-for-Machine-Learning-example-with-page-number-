@@ -1,0 +1,5 @@
+pandas
+scikit-learn
+matplotlib
+dvc
+# cml (Note: The 'cml' package on PyPI is unrelated to Iterative CML and has broken dependencies)
