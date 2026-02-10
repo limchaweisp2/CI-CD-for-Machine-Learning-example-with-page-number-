@@ -5,8 +5,8 @@ stages:
     deps:
     - path: data/weather.csv
       hash: md5
-      md5: 5548329d3607104c22cb4a80f46944d2
-      size: 262
+      md5: 404a9537b2f4603660ca0b915f5ad174
+      size: 363
     - path: preprocess_dataset.py
       hash: md5
       md5: 6cd0f489da75e1841e511d383114ce3f
@@ -14,15 +14,15 @@ stages:
     outs:
     - path: processed_data.csv
       hash: md5
-      md5: 835f9283894d9a487c308a661e45e8ce
-      size: 343
+      md5: 7b280f78f92b6dd68f2ed4e459334496
+      size: 521
   train:
     cmd: python train.py
     deps:
     - path: processed_data.csv
       hash: md5
-      md5: 835f9283894d9a487c308a661e45e8ce
-      size: 343
+      md5: 7b280f78f92b6dd68f2ed4e459334496
+      size: 521
     - path: train.py
       hash: md5
       md5: 37d49cdf4800d18168f59a19713633af
@@ -30,9 +30,9 @@ stages:
     outs:
     - path: confusion_matrix.png
       hash: md5
-      md5: c6a266b6843b93ad482cadf51c77cb0c
-      size: 14746
+      md5: 1b18b0dbf0c3ffa66ad7da5b129651d9
+      size: 12644
     - path: metrics.json
       hash: md5
-      md5: 3e6c5e5326ececb4d211cc9743a1bf2d
+      md5: 1bedf52643a93aa2d8ee39c3c0c31ef9
       size: 67
