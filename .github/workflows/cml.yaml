@@ -30,9 +30,6 @@ jobs:
       # Source: "Model training with GitHub Actions" PDF, Page 10
       - name: Train model
         run: |
-          # We skip dvc repro here because we don't have remote storage setup in this bash script
-          # In a real scenario, you would configure 'dvc remote add'
-
           # Recreate dummy data (since it's tracked by DVC but no remote is configured)
           mkdir -p data
           cat <<EOF > data/weather.csv
@@ -52,6 +49,10 @@ EOF
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cat metrics.json >> report.md
-          echo "![confusion matrix](./confusion_matrix.png)" >> report.md
+          echo "## Model Metrics" > report.md
+          python -c "import json; d = json.load(open('metrics.json')); print('| Metric | Value |'); print('| --- | --- |'); [print(f'| {k} | {v:.4f} |') for k, v in d.items()]" >> report.md
+
+          echo "## Visualization" >> report.md
+          cml publish confusion_matrix.png --md >> report.md
+
           cml comment create report.md
